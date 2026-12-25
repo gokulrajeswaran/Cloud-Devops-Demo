@@ -1,0 +1,39 @@
+
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Portfolio/**'
+      - '.github/workflows/docker-publish.yml'
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify Dockerfile
+        run: |
+          pwd
+          ls -la
+          ls -la Portfolio/
+          test -f Portfolio/Dockerfile
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Portfolio
+          file: ./Portfolio/Dockerfile
+          push: true
+          tags: egr008/k8s-demo:latest
